@@ -1,0 +1,491 @@
+/*
+  Science Olympiad 2027 - Electric Vehicle C
+  Arduino Uno R3 + L298N + Signswise 600 P/R quadrature encoder (only encoder used)
+
+  WHAT THE RUN DOES (rules 1, 5, 7, 8):
+    1. Pencil presses START button -> run clock starts immediately (pause counts in Run Time).
+    2. Drives forward, slows down just before touching the Water Bottle (so it does not tip),
+       then pushes it until its rear side is just past the Bottle Line (Bottle Bonus = -20).
+    3. Reverses so the Measurement Point (rear of vehicle) stops on the Target Point.
+    4. Cruise speed is solved so the whole motion lasts Target Time (Time Score = 0.5 pt/sec error).
+
+  SCORE FACTS THIS CODE TRIES TO MINIMISE:
+    Vehicle Distance x 2.0 pt/cm, Bottle Distance x 1.0 pt/cm (bottle ends ~2 cm past the line),
+    |TargetTime - RunTime| x 0.5 pt/s.
+
+  RULE REMINDERS:
+    - 3.l: program must be developed by a team member; single-source programs are prohibited.
+      Treat this as a skeleton: read it, change it, understand every line (Design Knowledge 3.j).
+    - 4.d.vii: no AI tools on event day / during Event Time.
+    - 4.d.vii(5): you may NOT use or view your programming tools during a run.
+      Nothing is printed automatically. After the vehicle is retrieved, send 'G' to dump the log.
+    - 4.d.vi: do not roll the vehicle on the event track; use Serial commands on the bench.
+
+    MAIN SETTINGS TO CHANGE STARTING LINE 52 and 128
+*/
+
+#include <Arduino.h>
+#include <EEPROM.h>
+#include <math.h>
+
+// ======================= PINS =======================
+const uint8_t PIN_ENC_A = 2;   // D2 = PD2 = INT0 (fast port read in ISR assumes D2/D3)
+const uint8_t PIN_ENC_B = 3;   // D3 = PD3 = INT1
+const uint8_t PIN_START = 4;   // pencil button to GND
+const uint8_t PIN_IN1   = 7;   // L298N IN3: IN REALITY THIS IS IN3 BUT CHANGING THE VARIABLE NAME IS TOO MUCH WORK
+const uint8_t PIN_IN2   = 8;   // L298N IN4: IN REALITY THIS IS IN4 BUT CHANGING THE VARIABLE NAME IS TOO MUCH WORK
+const uint8_t PIN_ENA   = 9;   // L298N ENB (Timer1 PWM, ~3.9 kHz): IN REALITY THIS IS ENB BUT CHANGING tHE VARIABLE NAME IS TOO MUCH WORK
+const uint8_t PIN_LED   = 13;
+
+
+
+
+
+
+
+
+
+
+
+
+
+// MAIN VARIABLES YOU CAN EDIT
+// ================= VEHICLE CONSTANTS (MEASURE + EDIT) =================
+const float WHEEL_DIA_CM          = 5.08f;   // The diameter of the front wheels in CM
+const float ENC_REV_PER_WHEEL_REV = 1.0f;   // Gear ratio between the wheel and encoder (leave 1.0 if connected 1:1 directly).
+const float ENC_PPR               = 600.0f; // Pulses Per Revolution of your encoder.
+const int8_t ENC_SIGN             = +1;     // set -1 if driving forward makes counts go negative: DONT ADD .00
+const int8_t MOTOR_SIGN           = +1;     // set -1 if "forward" drives the vehicle backwards: DONT ADD .00
+const float MP_TO_BOTTLE_REAR_CM  = 65.0f;  // Measured distance in cm from the vehicle's rear Measurement Point (MP) to the back side of the water bottle when seated in the pusher.
+const float BOTTLE_DIA_CM         = 6.5f;   // Diameter of the water bottle in centimeters (Rule 8.k specifies 6–7 cm).
+const float BOTTLE_MARGIN_CM      = 2.0f;   // Extra margin in cm to push the bottle past the bottle line to guarantee the -20 bonus.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// ================= MOTION TUNING =================
+const float ACC_FREE        = 80.0f;   // cm/s^2 when nothing is being pushed
+const float ACC_PUSH        = 60.0f;   // cm/s^2 while pushing (gentle -> bottle stays on the pusher)
+const float V_CONTACT       = 25.0f;   // cm/s when the pusher first meets the bottle
+const float V_PUSH_MAX      = 140.0f;  // cm/s max speed while pushing (lower it if the bottle wobbles)
+const float V_CRUISE_MIN    = 15.0f;   // cm/s
+const float V_CRUISE_MAX    = 140.0f;  // cm/s  (keep <= ~75% of your measured no-load speed)
+const float SLOW_BEFORE_CM  = 12.0f;   // start slow zone this far before expected contact
+const float SLOW_AFTER_CM   = 12.0f;   // keep slow this far after expected contact
+const float DWELL_S         = 0.5f;    // pause at turn-around (keep < 3 s or judge calls it a stop)
+const float DWELL_MAX_S     = 2.0f;
+const float TIME_TRIM_S     = 0.0f;    // + shortens the plan, - lengthens it (tune from 'G' logs)
+const float SETTLE_S        = 0.4f;    // hold position after the plan ends, then brake
+
+// ================= CONTROLLER (calibrate with 'C') =================
+float KFF        = 1.2f;    // PWM per (cm/s)  <- replace with value from the C command
+float PWM_OFFSET = 30.0f;   // PWM needed just to overcome friction
+const float KP     = 5.0f;  // PWM per cm of position error
+const float KI     = 1.5f;  // PWM per (cm*s)
+const float KV     = 0.6f;  // PWM per (cm/s) of speed error
+const float I_LIM  = 50.0f; // PWM
+const float DEADBAND_CM = 0.15f;
+const uint32_t LOOP_US = 10000UL;  // 100 Hz
+
+// ======================= DERIVED =======================
+const float CM_PER_COUNT = PI * WHEEL_DIA_CM / (4.0f * ENC_PPR * ENC_REV_PER_WHEEL_REV);
+
+// ======================= SETTINGS =======================
+struct Settings {
+  uint16_t magic;
+  float targetDist;   // cm
+  float targetTime;   // s
+  float bottleLine;   // cm (Bottle Line Distance beyond Target Point)
+  float bottleLoc;    // cm (bottle centre from Start Point)
+};
+Settings S;
+const uint16_t SETTINGS_MAGIC = 0xEC27;
+
+void saveSettings() { EEPROM.put(0, S); }
+
+
+
+
+
+
+
+
+
+
+
+
+// CHANGE SETTIGNS HERE ASWELL
+void loadSettings() {
+  S.magic = SETTINGS_MAGIC;
+
+  // Edit your competition numbers here (distances MUST be in cm, time in seconds):
+  S.targetDist = 600.0-24.0f; // Target Distance (6.5 meters = 650.0 cm): Starting point to Target point, WE USE THE BACK MP
+  S.targetTime = 30.0f;  // Target Time (15.0 seconds): Target time for entire run
+  S.bottleLine = 200.0+48.0f; // Bottle Line Distance beyond Target Point (2.0 meters = 200.0 cm): <- Already Explained
+  S.bottleLoc  = 200.0f; // Bottle Starting Location from Start Point (2.0 meters = 200.0 cm):  2.0 Meters = Regional, 3.0 Meters = State, 4.0 Meters = Nationals
+
+  saveSettings();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// ======================= ENCODER =======================
+volatile long encCount = 0;
+volatile uint8_t encPrev = 0;
+static const int8_t ENC_TABLE[16] = {0,-1,1,0, 1,0,0,-1, -1,0,0,1, 0,1,-1,0};
+
+void encISR() {                       // runs on every edge of A or B -> x4 decoding
+  uint8_t p = PIND;
+  uint8_t s = (((p >> 2) & 1) << 1) | ((p >> 3) & 1);   // (A<<1)|B
+  encCount += ENC_TABLE[(encPrev << 2) | s];
+  encPrev = s;
+}
+long getCount() { noInterrupts(); long c = encCount; interrupts(); return c; }
+
+// ======================= MOTOR =======================
+void motorBrake() {
+  digitalWrite(PIN_IN1, HIGH); digitalWrite(PIN_IN2, HIGH);
+  analogWrite(PIN_ENA, 255);
+}
+void motorDrive(float u) {            // u: -255..255, + = forward
+  int pwm = (int)(u + (u >= 0 ? 0.5f : -0.5f));
+  pwm = constrain(pwm, -255, 255);
+  if (pwm == 0) { motorBrake(); return; }
+  bool fwd = (pwm > 0) == (MOTOR_SIGN > 0);
+  digitalWrite(PIN_IN1, fwd ? HIGH : LOW);
+  digitalWrite(PIN_IN2, fwd ? LOW : HIGH);
+  analogWrite(PIN_ENA, abs(pwm));
+}
+
+// ======================= TRAJECTORY PLAN =======================
+struct Leg {
+  float p0, p1, dir;       // start/end position (cm), direction +1/-1
+  float vs, ve, vc, a;     // start speed, end speed, cruise speed, accel
+  float da, dc;            // accel distance, cruise distance
+  float ta, tc, T;         // accel time, cruise time, total time
+  float tStart;            // when this leg begins in the run
+};
+Leg legs[5];
+uint8_t nLegs = 0;
+float planT = 0, planVc = 0;
+float gXA, gXB, gTarget, gPushEnd, gXContact;
+bool planOk = false;
+const char *planNote = "";
+
+void buildLeg(uint8_t idx, float p0, float p1, float vs, float ve, float vc, float a) {
+  Leg &L = legs[idx];
+  L.p0 = p0; L.p1 = p1; L.dir = (p1 >= p0) ? 1.0f : -1.0f;
+  L.vs = vs; L.ve = ve; L.a = a;
+  float d = fabs(p1 - p0);
+  float vmin = max(vs, ve);
+  if (vc < vmin) vc = vmin;
+  float da = (vc * vc - vs * vs) / (2 * a);
+  float dd = (vc * vc - ve * ve) / (2 * a);
+  if (da + dd > d) {                       // too short to reach cruise -> triangular profile
+    vc = sqrt((2 * a * d + vs * vs + ve * ve) / 2);
+    if (vc < vmin) vc = vmin;
+    da = (vc * vc - vs * vs) / (2 * a);
+    dd = (vc * vc - ve * ve) / (2 * a);
+  }
+  float dc = d - da - dd; if (dc < 0) dc = 0;
+  L.vc = vc; L.da = da; L.dc = dc;
+  L.ta = (vc - vs) / a;
+  L.tc = (vc > 0.1f) ? dc / vc : 0;
+  L.T  = L.ta + L.tc + (vc - ve) / a;
+}
+
+void makeDwell(uint8_t idx, float p, float secs) {
+  Leg &L = legs[idx];
+  L.p0 = L.p1 = p; L.dir = 1; L.vs = L.ve = L.vc = 0; L.a = 1;
+  L.da = L.dc = 0; L.ta = 0; L.tc = secs; L.T = secs;
+}
+
+float buildPlan(float vCruise, float dwell) {
+  uint8_t n = 0;
+  float vPush = min(vCruise, V_PUSH_MAX);
+  buildLeg(n++, 0,      gXA,      0,         V_CONTACT, vCruise, ACC_FREE); // approach
+  buildLeg(n++, gXA,    gXB,      V_CONTACT, V_CONTACT, V_CONTACT, ACC_PUSH); // slow contact zone
+  buildLeg(n++, gXB,    gPushEnd, V_CONTACT, 0,         vPush,   ACC_PUSH); // push
+  if (gPushEnd - gTarget > 0.2f) {
+    makeDwell(n++, gPushEnd, dwell);                                          // brief pause
+    buildLeg(n++, gPushEnd, gTarget, 0, 0, vCruise, ACC_FREE);                // back to Target
+  }
+  nLegs = n;
+  float t = 0;
+  for (uint8_t i = 0; i < n; i++) { legs[i].tStart = t; t += legs[i].T; }
+  return t;
+}
+
+bool replan() {
+  gXContact = (S.bottleLoc - BOTTLE_DIA_CM / 2.0f) - MP_TO_BOTTLE_REAR_CM;
+  gXA = gXContact - SLOW_BEFORE_CM;
+  gXB = gXContact + SLOW_AFTER_CM;
+  gTarget = S.targetDist;
+  float raw = S.targetDist + S.bottleLine + BOTTLE_MARGIN_CM - MP_TO_BOTTLE_REAR_CM;
+  gPushEnd = max(raw, gTarget);           // never stop short of the Target Point
+  planOk = (gXA > 5.0f) && (gXB < gPushEnd - 5.0f);
+  if (!planOk) { planNote = "GEOMETRY INVALID: check MP_TO_BOTTLE_REAR_CM / settings"; planT = 0; return false; }
+
+  float tT = S.targetTime - TIME_TRIM_S;
+  float tFast = buildPlan(V_CRUISE_MAX, DWELL_S);
+  if (tFast > tT) {
+    planVc = V_CRUISE_MAX; planT = tFast;
+    planNote = "WARNING: Target Time too short even at max speed";
+    return true;
+  }
+  float tSlow = buildPlan(V_CRUISE_MIN, DWELL_S);
+  if (tSlow <= tT) {
+    float dwell = min(DWELL_S + (tT - tSlow), DWELL_MAX_S);
+    planVc = V_CRUISE_MIN; planT = buildPlan(V_CRUISE_MIN, dwell);
+    planNote = "NOTE: plan is shorter than Target Time even at min speed";
+    return true;
+  }
+  float lo = V_CRUISE_MIN, hi = V_CRUISE_MAX;
+  for (uint8_t i = 0; i < 30; i++) {
+    float mid = 0.5f * (lo + hi);
+    if (buildPlan(mid, DWELL_S) > tT) lo = mid; else hi = mid;
+  }
+  planVc = hi; planT = buildPlan(hi, DWELL_S);
+  planNote = "OK";
+  return true;
+}
+
+void legSample(uint8_t idx, float t, float &pos, float &vel) {
+  const Leg &L = legs[idx];
+  float s, v;
+  if (t <= 0)                  { s = 0; v = L.vs; }
+  else if (t < L.ta)           { s = L.vs * t + 0.5f * L.a * t * t; v = L.vs + L.a * t; }
+  else if (t < L.ta + L.tc)    { s = L.da + L.vc * (t - L.ta); v = L.vc; }
+  else if (t < L.T)            { float u = t - L.ta - L.tc;
+                                 s = L.da + L.dc + L.vc * u - 0.5f * L.a * u * u; v = L.vc - L.a * u; }
+  else                         { s = fabs(L.p1 - L.p0); v = L.ve; }
+  pos = L.p0 + L.dir * s;
+  vel = L.dir * v;
+}
+
+void refAt(float t, float &pos, float &vel) {
+  if (t >= planT) { legSample(nLegs - 1, legs[nLegs - 1].T, pos, vel); vel = 0; return; }
+  for (uint8_t i = 0; i < nLegs; i++) {
+    if (t < legs[i].tStart + legs[i].T || i == nLegs - 1) {
+      legSample(i, t - legs[i].tStart, pos, vel);
+      return;
+    }
+  }
+}
+
+// ======================= RUN LOG (RAM) =======================
+const uint8_t LOG_MAX = 160;               // 160 x 0.125 s = 20 s
+int16_t logRef[LOG_MAX], logPos[LOG_MAX];  // mm
+int8_t  logPwm[LOG_MAX];                   // PWM/2
+uint8_t logN = 0;
+
+// ======================= THE RUN =======================
+void executeRun(uint32_t tPress) {
+  noInterrupts(); encCount = 0; interrupts();          // position 0 = Start Point
+  digitalWrite(PIN_LED, HIGH);
+  logN = 0;
+  float integ = 0, lastPos = 0, vFilt = 0;
+  uint32_t lastLoop = micros();
+  const float dt = LOOP_US * 1e-6f;
+
+  for (;;) {
+    uint32_t now = micros();
+    if ((uint32_t)(now - lastLoop) < LOOP_US) continue;
+    lastLoop += LOOP_US;
+    float t = (now - tPress) * 1e-6f;
+
+    float refPos, refVel;
+    refAt(t, refPos, refVel);
+
+    float pos = ENC_SIGN * getCount() * CM_PER_COUNT;
+    float vRaw = (pos - lastPos) / dt; lastPos = pos;
+    vFilt += 0.3f * (vRaw - vFilt);
+    float e = refPos - pos;
+
+    if (fabs(e) < 8.0f) { integ += KI * e * dt; integ = constrain(integ, -I_LIM, I_LIM); }
+    else integ = 0;
+
+    float moving = fabs(refVel) > 0.5f;
+    float ff = moving ? ((refVel > 0 ? 1 : -1) * (PWM_OFFSET + KFF * fabs(refVel))) : 0;
+    float u = ff + KP * e + integ + KV * (refVel - vFilt);
+    if (!moving) {
+      if (fabs(e) < DEADBAND_CM) { u = 0; integ = 0; }
+      else u += (e > 0 ? PWM_OFFSET : -PWM_OFFSET);
+    }
+    u = constrain(u, -255.0f, 255.0f);
+    motorDrive(u);
+
+    if (logN < LOG_MAX && t >= logN * 0.125f) {
+      logRef[logN] = (int16_t)(refPos * 10.0f);
+      logPos[logN] = (int16_t)(pos * 10.0f);
+      logPwm[logN] = (int8_t)(u / 2.0f);
+      logN++;
+    }
+    if (t > planT + SETTLE_S) break;
+  }
+  motorBrake();
+  digitalWrite(PIN_LED, LOW);
+}
+
+// ======================= SERIAL TOOLS =======================
+void printPlan() {
+  Serial.println(F("---- PLAN ----"));
+  Serial.print(F("Status: ")); Serial.println(planNote);
+  Serial.print(F("Target dist (cm): "));  Serial.println(S.targetDist, 1);
+  Serial.print(F("Target time (s): "));   Serial.println(S.targetTime, 2);
+  Serial.print(F("Bottle line (cm): "));  Serial.println(S.bottleLine, 1);
+  Serial.print(F("Bottle loc  (cm): "));  Serial.println(S.bottleLoc, 1);
+  Serial.print(F("MP when pusher touches bottle (cm): ")); Serial.println(gXContact, 1);
+  Serial.print(F("Slow zone (cm): ")); Serial.print(gXA, 1); Serial.print(F(" -> ")); Serial.println(gXB, 1);
+  Serial.print(F("Push end MP (cm): ")); Serial.println(gPushEnd, 1);
+  Serial.print(F("Reverse distance (cm): ")); Serial.println(gPushEnd - gTarget, 1);
+  Serial.print(F("Cruise speed (cm/s): ")); Serial.println(planVc, 1);
+  Serial.print(F("Planned motion time (s): ")); Serial.println(planT, 2);
+  for (uint8_t i = 0; i < nLegs; i++) {
+    Serial.print(F(" leg ")); Serial.print(i);
+    Serial.print(F(": ")); Serial.print(legs[i].p0, 1); Serial.print(F(" -> ")); Serial.print(legs[i].p1, 1);
+    Serial.print(F(" cm, T=")); Serial.println(legs[i].T, 2);
+  }
+  Serial.print(F("cm per count: ")); Serial.println(CM_PER_COUNT, 5);
+}
+
+void dumpLog() {
+  Serial.println(F("t_s,ref_cm,pos_cm,pwm"));
+  for (uint8_t i = 0; i < logN; i++) {
+    Serial.print(i * 0.125f, 3); Serial.print(',');
+    Serial.print(logRef[i] / 10.0f, 1); Serial.print(',');
+    Serial.print(logPos[i] / 10.0f, 1); Serial.print(',');
+    Serial.println(logPwm[i] * 2);
+  }
+  if (logN) {
+    Serial.print(F("Final position error (cm): "));
+    Serial.println((logRef[logN - 1] - logPos[logN - 1]) / 10.0f, 1);
+  }
+}
+
+float measureSpeed(int pwm) {        // returns cm/s after a short warm-up
+  motorDrive(pwm); delay(400);
+  long c0 = getCount(); uint32_t t0 = millis();
+  delay(600);
+  long c1 = getCount(); uint32_t t1 = millis();
+  return ENC_SIGN * (c1 - c0) * CM_PER_COUNT / ((t1 - t0) / 1000.0f);
+}
+
+void calibrate() {
+  Serial.println(F("CAL: vehicle will drive ~1.5 m. Starting in 3 s..."));
+  delay(3000);
+  float v1 = measureSpeed(100);
+  float v2 = measureSpeed(200);
+  motorBrake();
+  Serial.print(F("speed @PWM100 (cm/s): ")); Serial.println(v1, 1);
+  Serial.print(F("speed @PWM200 (cm/s): ")); Serial.println(v2, 1);
+  if (v2 < 0 || v1 < 0) Serial.println(F("NEGATIVE speed: flip ENC_SIGN (or MOTOR_SIGN if it drove backwards)."));
+  if (v2 > v1 + 1) {
+    float k = 100.0f / (v2 - v1);
+    Serial.print(F("Suggested KFF = ")); Serial.println(k, 2);
+    Serial.print(F("Suggested PWM_OFFSET = ")); Serial.println(100.0f - k * v1, 1);
+    Serial.println(F("Edit those two values at the top of the sketch."));
+  } else Serial.println(F("Speeds too close - check encoder wiring / wheel contact."));
+}
+
+void printHelp() {
+  Serial.println(F("D <m> target dist | T <s> target time | L <m> bottle line dist | B <m> bottle loc"));
+  Serial.println(F("P plan | G dump log | C calibrate | ? help"));
+}
+
+void processCmd(char *s) {
+  char c = toupper(s[0]);
+  float v = atof(s + 1);
+  switch (c) {
+    case 'D': S.targetDist = constrain(v, 5.0f, 9.0f) * 100.0f; break;
+    case 'T': S.targetTime = constrain(v, 10.0f, 20.0f);        break;
+    case 'L': S.bottleLine = constrain(v, 1.0f, 3.0f) * 100.0f; break;
+    case 'B': S.bottleLoc  = constrain(v, 2.0f, 4.0f) * 100.0f; break;
+    case 'P': printPlan(); return;
+    case 'G': dumpLog();   return;
+    case 'C': calibrate(); return;
+    default:  printHelp(); return;
+  }
+  saveSettings(); replan(); printPlan();
+}
+
+char cmdBuf[16]; uint8_t cmdLen = 0;
+void handleSerial() {
+  while (Serial.available()) {
+    char ch = Serial.read();
+    if (ch == '\n' || ch == '\r') {
+      if (cmdLen) { cmdBuf[cmdLen] = 0; processCmd(cmdBuf); cmdLen = 0; }
+    } else if (cmdLen < sizeof(cmdBuf) - 1) cmdBuf[cmdLen++] = ch;
+  }
+}
+
+// ======================= SETUP / LOOP =======================
+void setup() {
+  pinMode(PIN_ENC_A, INPUT_PULLUP);   // external 4.7k pull-ups to 5V are also recommended
+  pinMode(PIN_ENC_B, INPUT_PULLUP);
+  pinMode(PIN_START, INPUT_PULLUP);
+  pinMode(PIN_IN1, OUTPUT); pinMode(PIN_IN2, OUTPUT);
+  pinMode(PIN_ENA, OUTPUT); pinMode(PIN_LED, OUTPUT);
+  TCCR1B = (TCCR1B & 0b11111000) | 0x02;           // Timer1 prescaler 8 -> ~3.9 kHz PWM on D9
+  motorBrake();
+
+  uint8_t p = PIND;
+  encPrev = (((p >> 2) & 1) << 1) | ((p >> 3) & 1);
+  attachInterrupt(digitalPinToInterrupt(PIN_ENC_A), encISR, CHANGE);
+  attachInterrupt(digitalPinToInterrupt(PIN_ENC_B), encISR, CHANGE);
+
+  Serial.begin(115200);
+  loadSettings();
+  replan();
+}
+
+void loop() {
+  static uint32_t lastBlink = 0, releasedSince = 0;
+  static bool led = false, armed = false;
+
+  handleSerial();
+
+  // arm only after the START button has been released for 150 ms
+  if (digitalRead(PIN_START) == HIGH) {
+    if (releasedSince == 0) releasedSince = millis();
+    if (millis() - releasedSince > 150) armed = true;
+  } else { releasedSince = 0; }
+
+  if (armed && planOk && digitalRead(PIN_START) == LOW) {
+    uint32_t tPress = micros();                    // run clock starts at the pencil touch
+    noInterrupts(); encCount = 0; interrupts();    // zero immediately
+    delay(8);                                      // debounce
+    if (digitalRead(PIN_START) == LOW) {           // still pressed after debounce -> real trigger
+      executeRun(tPress);
+      armed = false; releasedSince = 0;
+    }
+    return;
+  }
+
+  uint16_t period = planOk ? 500 : 100;           // slow blink = ready, fast blink = plan error
+  if (millis() - lastBlink > period) { lastBlink = millis(); led = !led; digitalWrite(PIN_LED, led); }
+}
