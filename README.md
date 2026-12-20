@@ -160,6 +160,11 @@ The current focus is tuning the control parameters, improving distance calculati
 
 ![Vehicle](https://github.com/user-attachments/assets/8045c88b-fc4b-4264-ade2-a38bcde1b4a0)
 
+
+<img width="2121" height="1475" alt="image" src="https://github.com/user-attachments/assets/0023452b-e52b-4911-a36a-6eb2ade6372d" />
+
+
+
 ### Wiring Diagram
 
 <img width="1009" height="754" alt="Wiring diagram" src="https://github.com/user-attachments/assets/2ec71202-5ee3-41a4-81d9-ef2a1c99e7b6" />
