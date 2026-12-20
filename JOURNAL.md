@@ -8,7 +8,7 @@ A motorized car aimed at traveling a set distance and speed as accurately as pos
 
 Created initial sketches of the vehicle. Noted preexisting materials (main motor: JGB37-520 + Arduino Uno). Researching polyurethane with TPU or solid hubs. Lots of YouTube for inspiration and research.
 
-<img width="1600" height="812" alt="Initial design" src="https://github.com/user-attachments/assets/ae48aa9b-4f8f-4148-b2c3-d2fcf3ee8bc3" />
+<img width="1600" height="812" alt="image" src="https://github.com/user-attachments/assets/29bb190f-55bc-48e2-a029-1052783dd67b" />
 
 **Total time spent: 2h**
 
@@ -20,7 +20,7 @@ I wanted to make this vehicle similar to a kit found on the internet. I made a f
 
 **Reference:** [Electric Champion Kit — Unphayzed](https://unphayzed.com/product/electric-champion-kit-2026-3d-printed-parts/)
 
-<img width="2000" height="2000" alt="Research" src="https://github.com/user-attachments/assets/851ef804-a44f-408b-bf1c-c23c05cc8fc5" />
+<img width="2000" height="2000" alt="image" src="https://github.com/user-attachments/assets/92eeeb55-60ea-479b-9655-78e7ca61e005" />
 
 **Total time spent: 2h**
 
@@ -30,7 +30,7 @@ I wanted to make this vehicle similar to a kit found on the internet. I made a f
 
 I made a quick Onshape draft, which was super thick and unoptimized. It used custom polyurethane wheels, which I deemed had too soft of a hub. The motor also had to be turned.
 
-<img width="770" height="443" alt="First CAD iteration" src="https://github.com/user-attachments/assets/9aad4dae-e3f5-4bc4-9ef7-4c471afb9ff5" />
+<img width="770" height="443" alt="image" src="https://github.com/user-attachments/assets/7d9868c8-cd69-412e-bf68-7fecad058917" />
 
 **Total time spent: 3h (provisional estimate)**
 
@@ -40,7 +40,7 @@ I made a quick Onshape draft, which was super thick and unoptimized. It used cus
 
 I ended up slimming the pieces a little more and adding a steering component. I also caved and ended up using similar but smaller wheels like the kit. I still need to fix the motor mounting situation.
 
-<img width="744" height="535" alt="CAD V2" src="https://github.com/user-attachments/assets/0a1cad53-99f0-414b-a592-a428d96377c5" />
+<img width="744" height="535" alt="image" src="https://github.com/user-attachments/assets/902297a7-d47c-435a-860c-a832b1ef0446" />
 
 **Total time spent: 3h**
 
@@ -50,9 +50,9 @@ I ended up slimming the pieces a little more and adding a steering component. I 
 
 I ended up taking inspiration from a YouTube video and improved my motor mount. It can tension the belt without the need for an idler. It took a bit to figure out, but it works great!
 
-<img width="712" height="643" alt="Motor mount improvement" src="https://github.com/user-attachments/assets/0a789d82-c482-4c4a-bcd5-763aaa3a036c" />
+<img width="712" height="643" alt="image" src="https://github.com/user-attachments/assets/df0c0511-a02a-48ef-b878-85a386cf3f62" />
 
-<img width="386" height="330" alt="Motor mount detail" src="https://github.com/user-attachments/assets/9c243213-f9ad-4450-bc26-737fbc630ad5" />
+<img width="386" height="330" alt="image" src="https://github.com/user-attachments/assets/a814ea6f-aee8-4cab-bb09-608dd3b0ab70" />
 
 **Total time spent: 2h**
 
@@ -62,7 +62,7 @@ I ended up taking inspiration from a YouTube video and improved my motor mount. 
 
 After the first big draft, I wanted to slim the vehicle even more and lower the center of gravity. I also finally added the electronics to the CAD too.
 
-<img width="859" height="565" alt="CAD V3" src="https://github.com/user-attachments/assets/670bcb93-827d-42a2-852b-6aec472a6366" />
+<img width="859" height="565" alt="image" src="https://github.com/user-attachments/assets/b70d8a0a-446a-42ee-a6e2-33b4d4e45198" />
 
 **Total time spent: 3h**
 
@@ -74,7 +74,7 @@ I ordered the electronics and tested them together. Now the boring part. CODE. ;
 
 I also started laying out the wiring for a diagram in the future.
 
-<img width="1500" height="2000" alt="Electronics" src="https://github.com/user-attachments/assets/255eb633-d6ad-4e28-af6b-48f1db5bf417" />
+<img width="1500" height="2000" alt="image" src="https://github.com/user-attachments/assets/2edd25d8-2647-4415-895d-963a92374954" />
 
 **Total time spent: 2h**
 
@@ -86,7 +86,7 @@ After many, many, MANY hours of CAD, I am finally starting to assemble. I starte
 
 **Video of it running:** [Watch on Google Drive](https://drive.google.com/file/d/1CDlrmVedjU61YRMp5mefp6bdjOI59pzR/view?usp=drive_link)
 
-<img width="1500" height="2000" alt="Assembly" src="https://github.com/user-attachments/assets/bb3802f2-a33e-498f-aff2-a159e2d6b4a1" />
+<img width="1500" height="2000" alt="image" src="https://github.com/user-attachments/assets/a50162c7-59b0-4e95-be7f-f56518190e67" />
 
 **Total time spent: 5h**
 
@@ -96,7 +96,7 @@ After many, many, MANY hours of CAD, I am finally starting to assemble. I starte
 
 I finished most of the build and started writing some Arduino code with the help of GPT :) I have only started to get it moving, but not accurately. Time flies........
 
-<img width="1139" height="2000" alt="Almost finished assembly" src="https://github.com/user-attachments/assets/80cc1ceb-da49-44cd-a2e1-7cf8b28ca56b" />
+<img width="1139" height="2000" alt="image" src="https://github.com/user-attachments/assets/c3eead54-e333-4cdf-9a7f-b556f143e337" />
 
 **Total time spent: 3h**
 
@@ -106,11 +106,11 @@ I finished most of the build and started writing some Arduino code with the help
 
 Added scope mount into CAD and still working on code. LOTS OF ITERATING. This code is difficult as I am going for accuracy. I have to figure out a lot of unit conversions and jazz.
 
-<img width="581" height="372" alt="Scope mount" src="https://github.com/user-attachments/assets/e057c2ee-1604-42dd-8cc7-b8021000c948" />
+<img width="581" height="372" alt="image" src="https://github.com/user-attachments/assets/115d3744-9c14-4c11-af0b-bb53b65cb776" />
 
-<img width="2000" height="1500" alt="CAD detail" src="https://github.com/user-attachments/assets/16e3e55d-3e58-40ff-96dd-931936e24176" />
+<img width="2000" height="1500" alt="image" src="https://github.com/user-attachments/assets/01817cb1-47f8-4e5e-9522-263cb42422fa" />
 
-<img width="1500" height="2000" alt="CAD detail" src="https://github.com/user-attachments/assets/31d03154-49ac-473b-9f8e-408d6cb8185c" />
+<img width="1500" height="2000" alt="image" src="https://github.com/user-attachments/assets/7b4d65ba-2f1f-4666-8e5e-2b85b286c4a4" />
 
 **Total time spent: 4h**
 
@@ -120,9 +120,9 @@ Added scope mount into CAD and still working on code. LOTS OF ITERATING. This co
 
 I didn't realize how long making a repo and diagrams would take. I should probably do it in chunks next time. I might add another encoder later on for better accuracy and ease of coding. Still haven't finished code :(
 
-<img width="1009" height="754" alt="Documentation" src="https://github.com/user-attachments/assets/f4d49af0-3a5e-4da3-8b4e-f04694cf1ef1" />
+<img width="1009" height="754" alt="image" src="https://github.com/user-attachments/assets/39826e0c-fd1c-4e09-93eb-a8f8b5d008db" />
 
-<img width="908" height="510" alt="CAD and documentation" src="https://github.com/user-attachments/assets/525a3089-781a-40a3-aa9e-392e4cf0b818" />
+<img width="908" height="510" alt="image" src="https://github.com/user-attachments/assets/a2242036-b7ca-423d-b3b2-e3666a7190a2" />
 
 **Total time spent: 2h**
 
@@ -134,7 +134,7 @@ With the help of Mr. GPT and Professor YouTube, I was able to write some code th
 
 I also added a start button.
 
-<img width="1856" height="915" alt="Arduino code" src="https://github.com/user-attachments/assets/dd290d9f-16db-4d63-b33e-e8a047e18466" />
+<img width="1856" height="915" alt="image" src="https://github.com/user-attachments/assets/91bdff65-f662-4b03-b7e8-360884a7aff9" />
 
 **Total time spent: 3h**
 
@@ -148,9 +148,9 @@ I incorporated the calipers into the CAD assembly and started working through th
 
 I AM PLANNING TO BUILD THIS SOON.
 
-<img width="444" height="390" alt="Caliper steering mechanism" src="https://github.com/user-attachments/assets/1a7007a3-6445-48f6-852a-4b87981f8ad0" />
+<img width="444" height="390" alt="image" src="https://github.com/user-attachments/assets/9d6dd4bc-c7b3-4703-92e0-2bd986d46153" />
 
-<img width="762" height="998" alt="Caliper steering CAD" src="https://github.com/user-attachments/assets/b1ccb442-54bf-42f4-bd6f-d3fa4ef105e2" />
+<img width="762" height="998" alt="image" src="https://github.com/user-attachments/assets/62e2b13a-53cf-4032-8923-23a71bfafd66" />
 
 **Total time spent: 2h**
 ---
@@ -167,7 +167,7 @@ The new design is a pretty significant departure from the original. There is sti
 
 Lots of CAD, lots of redesigning, and probably way too much time staring at Onshape. But definitely worth it.
 
-<img width="530" height="472" alt="image" src="https://github.com/user-attachments/assets/ef424925-f084-465e-b62d-5641114e3982" />
+<img width="530" height="472" alt="image" src="https://github.com/user-attachments/assets/b87861aa-8dd1-40d9-9333-91eee10c0dbc" />
 
 
 **Total time spent: 5h**
@@ -182,7 +182,7 @@ I also designed and integrated stopper blocks into the assembly. These help defi
 
 This was mostly a refinement session rather than another major redesign, but it helped bring the CAD closer to a complete, manufacturable assembly. There are still some details to work through, but the overall design is coming together.
 
-<img width="727" height="657" alt="image" src="https://github.com/user-attachments/assets/3132f125-e4d6-4cfa-8ca0-f66e04d38d7b" />
+<img width="727" height="657" alt="image" src="https://github.com/user-attachments/assets/a3b987e9-79e0-435f-afcc-b28332adbebf" />
 
 **Total time spent: 2h**
 
@@ -198,7 +198,7 @@ A significant part of this session was dialing in tolerances throughout the asse
 
 The design is starting to feel much more complete. Rather than just getting the overall shape figured out, I'm now working through the little details that will determine how well the actual vehicle performs.
 
-<img width="777" height="616" alt="image" src="https://github.com/user-attachments/assets/4a84cbb4-6da4-40a3-b5ef-3da3db0e739d" />
+<img width="777" height="616" alt="image" src="https://github.com/user-attachments/assets/9aadbec4-480e-4a38-af67-2bab1b943ccc" />
 
 **Total time spent: 3h**
 ---
@@ -210,10 +210,10 @@ After making significant progress on the CAD, I finally started transitioning fr
 This is an exciting milestone because it is the first real step toward turning the redesigned vehicle into something tangible. I started working through the chassis structure and fitting the major components together, checking that the physical parts lined up with the design.
 
 There will definitely be some adjustments as I move from CAD to the actual build, especially when it comes to tolerances and hardware fitment. Still, it's great to finally get started on the physical construction!
-<img width="554" height="730" alt="image" src="https://github.com/user-attachments/assets/9c9bfdb2-db9b-4a1f-9586-c5b5ea0f6af5" />
-<img width="552" height="729" alt="image" src="https://github.com/user-attachments/assets/d4e53936-db6d-487b-94d4-cee51eca4754" />
-PAST
-<img width="547" height="731" alt="image" src="https://github.com/user-attachments/assets/ab25d4ee-a536-400d-83ed-afd37eeec09d" />
+
+<img width="554" height="730" alt="image" src="https://github.com/user-attachments/assets/fcf77f42-20cb-47d0-9d5a-f58b868aafd8" />
+<img width="552" height="729" alt="image" src="https://github.com/user-attachments/assets/8acbff9c-a8cc-46eb-bac9-07ac0bea9c20" />
+<img width="547" height="731" alt="image" src="https://github.com/user-attachments/assets/b2124052-2e34-4116-88c2-716333e38326" />
 
 **Total time spent: 2.5h**
 
@@ -226,9 +226,9 @@ I continued working on the physical assembly by mounting the components I alread
 As I started installing the components, I noticed a few issues with the CAD that weren't immediately obvious in the digital assembly. Some mounting locations and clearances needed adjustments, and a few areas of the design didn't translate perfectly to the physical parts.
 
 This was a useful reality check. Even though the assembly looked good in Onshape, actually putting everything together revealed some things I need to go back and fix. I'll be making revisions to the CAD based on these fitment issues before continuing with the rest of the build.
-<img width="550" height="729" alt="image" src="https://github.com/user-attachments/assets/c1918ae2-9fd3-4a2e-8500-948247e48dcc" />
-<img width="969" height="732" alt="image" src="https://github.com/user-attachments/assets/ff4d5cf1-5b1a-4480-8cbf-ce0b1f731cd2" />
-<img width="549" height="728" alt="image" src="https://github.com/user-attachments/assets/10d1d58c-ce43-4038-8025-48f7cf84e043" />
+<img width="550" height="729" alt="image" src="https://github.com/user-attachments/assets/3c145fb2-8e63-44d7-a6c9-df44dd5a1ed8" />
+<img width="969" height="732" alt="image" src="https://github.com/user-attachments/assets/afd4e94a-3663-4900-85e4-5962e90c9a7a" />
+<img width="549" height="728" alt="image" src="https://github.com/user-attachments/assets/ea33bcc7-e2f3-4d31-863b-3715bfc9fb68" />
 
 **Total time spent: 1h**
 ---
@@ -240,11 +240,11 @@ Continued assembling the vehicle and made some more progress on the physical bui
 Once the mechanical components were in place, I started working on the wiring. I began figuring out how to route the connections between the Arduino, motor driver, battery, and other electronics while keeping everything organized and accessible.
 
 Wiring is definitely going to take some planning, especially with the limited space available on the chassis. I still have some connections and layout decisions to work through, but it's nice to finally be moving beyond CAD and into the electronics side of the build.
-<img width="971" height="726" alt="image" src="https://github.com/user-attachments/assets/8f81540f-1f5f-47ba-a636-c7221eb0fa58" />
-<img width="970" height="727" alt="image" src="https://github.com/user-attachments/assets/625b0ba5-d2c1-44b2-bae5-068e3317efb0" />
-<img width="547" height="728" alt="image" src="https://github.com/user-attachments/assets/f477c5bb-43f7-4f96-94a7-7334b4773f17" />
-<img width="970" height="723" alt="image" src="https://github.com/user-attachments/assets/df4fa9f5-1406-4168-b28c-14906a976280" />
-<img width="547" height="725" alt="image" src="https://github.com/user-attachments/assets/38cf0b74-fafc-4b92-b82f-994812fd26d5" />
+<img width="971" height="726" alt="image" src="https://github.com/user-attachments/assets/b480a354-0a42-402c-8bfa-35da44cbc30e" />
+<img width="970" height="727" alt="image" src="https://github.com/user-attachments/assets/f520feab-f47f-4974-a57f-d700046b187c" />
+<img width="547" height="728" alt="image" src="https://github.com/user-attachments/assets/9e475c6f-6e22-4dbe-bee5-5a8c78b55c89" />
+<img width="970" height="723" alt="image" src="https://github.com/user-attachments/assets/1e73732b-89b1-4f8a-b755-a59f69ef9fdd" />
+<img width="547" height="725" alt="image" src="https://github.com/user-attachments/assets/af2df56f-5de8-4cb8-873f-5f08683f2c3b" />
 
 **Total time spent: 3h**
 ---
@@ -259,7 +259,6 @@ Although it isn't quite where I want it to be yet, getting a successful run is a
 
 The vehicle is officially alive! Now I just need to make it behave.
 [https://drive.google.com/file/d/1a4HCvbg-Dk2I-9-ywsfdZOPbya-2asB-/view?usp=sharing](https://drive.google.com/drive/home)
-<img width="4032" height="3024" alt="IMG_7866" src="https://github.com/user-attachments/assets/4f8ef9b5-395f-41a5-b35a-ae3bcc40b178" />
 
 
 
