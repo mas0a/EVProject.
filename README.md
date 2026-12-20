@@ -119,3 +119,6 @@ https://cad.onshape.com/documents/0899da7c23575477eb773838/w/f25f84077964162e47d
 | GT2 Timing Belt Pulley, 16 Teeth, 6mm Bore              | 1        | 6.99       | 0        | [https://www.amazon.com/WINSINN-Aluminum-Synchronous-Timing-Printer/dp/B07CXM18MK](https://www.amazon.com/WINSINN-Aluminum-Synchronous-Timing-Printer/dp/B07CXM18MK)           |
 | NEIKO 50458A Snap Ring Assortment                       | 1        | 10.99      | 0        | [https://www.amazon.com/Neiko-50458A-Assortment-Count-Sizes/dp/B000K7GREQ/](https://www.amazon.com/Neiko-50458A-Assortment-Count-Sizes/dp/B000K7GREQ/)                         |
 | Grub Screws, 791 PCS Set Screws                         | 1        | 15.89      | 0        | [https://www.amazon.com/Assortment-Stainless-Internal-Cup-Point-Bathroom/dp/B0D1QPKM72](https://www.amazon.com/Assortment-Stainless-Internal-Cup-Point-Bathroom/dp/B0D1QPKM72) |
+
+
+Code written with AI
