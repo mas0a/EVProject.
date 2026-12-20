@@ -196,4 +196,6 @@ The following table lists the main components used in the vehicle. Some componen
 | Long Battery Holder | 1 | Battery mounting and organization |
 | Barska 4X Scope | 1 | Vehicle aiming/alignment |
 
-*Quantities reflect purchased components where identifiable. Not every purchased component is necessarily installed simultaneously in the final configuration.*
+## AI Disclosure
+
+AI tools were used to assist with portions of this project including code and BOM
