@@ -175,27 +175,6 @@ The current focus is tuning the control parameters, improving distance calculati
 
 ---
 
-## Bill of Materials
-
-The following table lists the main components used in the vehicle. Some components were purchased during the original prototype stage and carried over into the redesigned build.
-
-| Component | Quantity | Notes |
-|---|---:|---|
-| 7 mm Carbon Fiber Tubes | 5 | Original structural material |
-| 5 mm Carbon Fiber Tubes | 5 | Additional chassis structure |
-| 6 mm Carbon Fiber Rods | 3 | Structural components |
-| 4 mm Carbon Fiber Rods | 5 | Structural components |
-| BaneBots T81 Wheels | 6 | 2-inch, 40A wheels |
-| BaneBots T81 Hubs | 6 | 6 mm shaft hubs |
-| JGB37-520 DC Gear Motor | 2 | Encoder-equipped motors purchased |
-| 600 P/R Rotary Encoder | 1 | Additional encoder |
-| L298N Motor Driver | 1 | Motor control |
-| GT2 Timing Belts | 1 set | Belt-driven drivetrain |
-| GT2 Timing Belt Pulleys | 1 set | Drivetrain transmission |
-| 12V Battery Packs | 2 | Tenergy rechargeable battery packs |
-| Long Battery Holder | 1 | Battery mounting and organization |
-| Barska 4X Scope | 1 | Vehicle aiming/alignment |
-
 ## AI Disclosure
 
 AI tools were used to assist with portions of this project including code and BOM
